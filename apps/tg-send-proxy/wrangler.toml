@@ -1,0 +1,6 @@
+﻿name = "slepaya-tg-send"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+PROXY_SECRET = "slepaya-send-7Kx9Qm2"

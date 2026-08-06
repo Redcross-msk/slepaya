@@ -53,10 +53,11 @@ services:
     env_file: .env
     environment:
       INTERNAL_API_URL: http://api:3000
-      TELEGRAM_API_ROOT: http://tg-proxy:8089
+      # Ответы через webhook reply — VPS не ходит на api.telegram.org
+      WEBHOOK_REPLY_ONLY: "1"
       SKIP_SET_WEBHOOK: "1"
       PORT: "3001"
-    depends_on: [api, tg-proxy]
+    depends_on: [api]
 
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile }

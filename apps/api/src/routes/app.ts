@@ -24,8 +24,11 @@ export async function appRoutes(app: FastifyInstance) {
     return prisma.user.update({ where: { id: request.telegramUser!.id }, data: { ...data, zodiacSign, birthDate, birthTime: data.birthTime === undefined ? undefined : data.birthTime ? new Date(`1970-01-01T${data.birthTime}:00.000Z`) : null, onboardingCompletedAt: data.onboardingCompleted ? new Date() : undefined } });
   });
   app.get("/horoscope/today", async (request) => {
-    const user = await prisma.user.findUniqueOrThrow({ where: { id: request.telegramUser!.id }, select: { zodiacSign: true, timezone: true } });
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id: request.telegramUser!.id },
+      select: { zodiacSign: true, timezone: true, birthDate: true },
+    });
     if (!user.zodiacSign) throw Object.assign(new Error("Complete your zodiac profile first"), { statusCode: 409 });
-    return getTodayHoroscope(user.zodiacSign, user.timezone);
+    return getTodayHoroscope(user.zodiacSign, user.timezone, user.birthDate);
   });
 }

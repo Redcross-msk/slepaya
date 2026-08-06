@@ -141,6 +141,7 @@ model Dream {
   dreamDate DateTime @db.Date @map("dream_date")
   body String
   title String?
+  atmosphere String?
   status DreamStatus @default(pending)
   analysis Json?
   matchedSymbols Json @default("[]") @map("matched_symbols")

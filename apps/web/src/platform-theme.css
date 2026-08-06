@@ -1,0 +1,175 @@
+﻿/* Copied visual language from Платформа/app/globals.css */
+:root {
+  --bg-deep: #2e282c;
+  --bg-panel: #363038;
+  --bg-elevated: #3c3640;
+  --text-primary: #f7f2ea;
+  --text-muted: #c4b8aa;
+  --accent: #d8bc78;
+  --accent-soft: #c4a882;
+  --candle: #f2dfa8;
+  --danger: #b0485c;
+  --cream: #f7f2ea;
+  --cream-muted: #d4c8ba;
+  --gold: #d8bc78;
+  --gold-light: #f2dfa8;
+  --graphite: #2e282c;
+  --burgundy: #7a4050;
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+  --safe-top: 0px;
+  --safe-bottom: 0px;
+}
+
+body {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  background-color: #2e282c;
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% 0%, rgba(216, 188, 120, 0.09) 0%, transparent 55%),
+    linear-gradient(180deg, #353038 0%, #2e282c 50%, #2a2428 100%);
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 540px;
+  min-height: var(--tg-viewport-height, 100dvh);
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  background: transparent;
+}
+
+.card-back-surface {
+  background-color: #302a30;
+  background-image:
+    radial-gradient(ellipse 70% 40% at 50% -5%, rgba(216, 188, 120, 0.1) 0%, transparent 58%),
+    linear-gradient(180deg, #383238 0%, #302a30 55%, #2c262c 100%);
+}
+
+.page-wrap {
+  min-height: 100dvh;
+  padding: calc(16px + var(--safe-top)) 18px calc(88px + var(--safe-bottom));
+  position: relative;
+  z-index: 1;
+}
+.page-wrap-no-nav {
+  padding-bottom: calc(20px + var(--safe-bottom));
+}
+
+.glass-card {
+  background: linear-gradient(145deg, rgba(72, 64, 74, 0.75) 0%, rgba(52, 46, 56, 0.58) 100%);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(216, 188, 120, 0.2);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.text-gold { color: var(--gold); }
+.text-gold-light { color: var(--gold-light); }
+.text-cream { color: var(--cream); }
+.text-cream-muted { color: var(--cream-muted); }
+.font-serif { font-family: var(--font-display); }
+.bg-gold { background-color: var(--gold); }
+.text-muted-foreground { color: var(--text-muted); }
+
+/* Platform-style bottom nav */
+.mini-app-nav {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: min(100%, 540px);
+  background: linear-gradient(to top, #2e282c 55%, rgba(46, 40, 44, 0.92) 80%, transparent);
+  padding: 1.5rem 0.35rem max(0.4rem, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.mini-app-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  pointer-events: auto;
+}
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  min-width: 0;
+  flex: 1;
+  max-width: 72px;
+  padding: 0.25rem 0.15rem;
+  background: none !important;
+  border: none;
+  text-decoration: none;
+}
+.nav-link-text {
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(212, 200, 186, 0.55);
+  text-align: center;
+  line-height: 1.15;
+  text-shadow: 0 0 8px rgba(208, 196, 184, 0.45);
+  opacity: 0.85;
+  transition: color 0.25s ease, opacity 0.25s ease, text-shadow 0.25s ease;
+}
+.nav-link.is-active .nav-link-text,
+.nav-link[data-active="true"] .nav-link-text {
+  color: #f0d9a0;
+  opacity: 1;
+  text-shadow: 0 0 6px rgba(216, 188, 120, 0.5), 0 0 16px rgba(216, 188, 120, 0.25);
+}
+
+/* Re-skin core cards to Platform glass */
+.oracle-card,
+.dream-form,
+.profile-card,
+.monthly-link,
+.analysis-block,
+.message {
+  background: linear-gradient(145deg, rgba(72, 64, 74, 0.72) 0%, rgba(52, 46, 56, 0.55) 100%) !important;
+  border: 1px solid rgba(216, 188, 120, 0.18) !important;
+  backdrop-filter: blur(12px);
+}
+.message.mine {
+  background: linear-gradient(145deg, rgba(106, 84, 52, 0.75), rgba(72, 56, 36, 0.65)) !important;
+}
+.button-primary {
+  background: linear-gradient(180deg, #e2c788, #d8bc78) !important;
+  color: #2a2428 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+.segmented {
+  background: rgba(42, 36, 40, 0.55) !important;
+  border: 1px solid rgba(216, 188, 120, 0.12);
+}
+.segmented .selected {
+  background: rgba(216, 188, 120, 0.16) !important;
+  color: var(--gold-light) !important;
+}
+.energy-bar-track {
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+.energy-bar-track i {
+  background: linear-gradient(90deg, #c4a882, #d8bc78, #f2dfa8) !important;
+}
+.horoscope-disclaimer {
+  color: rgba(196, 184, 170, 0.75) !important;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+.chat-header-sticky,
+.chat-compose-sticky {
+  background: rgba(46, 40, 44, 0.92) !important;
+  border-color: rgba(216, 188, 120, 0.12) !important;
+}
+.tabbar { display: none !important; }

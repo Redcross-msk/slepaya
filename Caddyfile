@@ -1,24 +1,32 @@
 {
-  email {$CADDY_EMAIL}
+	servers {
+		protocols h1 h2
+	}
 }
 
-{$DOMAIN} {
-  reverse_proxy web:80
+# Основной домен (загадал.рф) — Mini App
+www.xn--80aaakgo7a.xn--p1ai, xn--80aaakgo7a.xn--p1ai {
+	encode gzip
+	reverse_proxy web:80 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
 }
 
-app.{$DOMAIN} {
-  reverse_proxy web:80
+api.xn--80aaakgo7a.xn--p1ai {
+	encode gzip
+	handle /telegram/webhook {
+		reverse_proxy bot:3001
+	}
+	handle {
+		reverse_proxy api:3000
+	}
 }
 
-api.{$DOMAIN} {
-  handle /telegram/webhook {
-    reverse_proxy bot:3001
-  }
-  handle {
-    reverse_proxy api:3000
-  }
-}
-
-admin.{$DOMAIN} {
-  reverse_proxy admin:80
+admin.xn--80aaakgo7a.xn--p1ai {
+	encode gzip
+	reverse_proxy admin:80 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
 }

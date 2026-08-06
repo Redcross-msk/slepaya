@@ -1,0 +1,19 @@
+{
+  "name": "slepaya-telegram-bot",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev --workspace=@slepaya/api",
+    "dev:api": "npm run dev --workspace=@slepaya/api",
+    "dev:web": "npm run dev --workspace=@slepaya/web",
+    "dev:bot": "npm run dev --workspace=@slepaya/bot",
+    "dev:admin": "npm run dev --workspace=@slepaya/admin",
+    "build": "npm run build --workspaces --if-present",
+    "db:generate": "npm run prisma:generate --workspace=@slepaya/api",
+    "db:migrate": "npm run prisma:migrate --workspace=@slepaya/api",
+    "db:seed": "npm run prisma:seed --workspace=@slepaya/api",
+    "docker:build": "docker build -t slepaya-api -f apps/api/Dockerfile .",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down"
+  }
+}

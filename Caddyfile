@@ -1,0 +1,24 @@
+{
+  email {$CADDY_EMAIL}
+}
+
+{$DOMAIN} {
+  reverse_proxy web:80
+}
+
+app.{$DOMAIN} {
+  reverse_proxy web:80
+}
+
+api.{$DOMAIN} {
+  handle /telegram/webhook {
+    reverse_proxy bot:3001
+  }
+  handle {
+    reverse_proxy api:3000
+  }
+}
+
+admin.{$DOMAIN} {
+  reverse_proxy admin:80
+}

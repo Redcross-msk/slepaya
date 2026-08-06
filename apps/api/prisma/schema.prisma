@@ -1,0 +1,297 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum ZodiacSign {
+  aries
+  taurus
+  gemini
+  cancer
+  leo
+  virgo
+  libra
+  scorpio
+  sagittarius
+  capricorn
+  aquarius
+  pisces
+}
+enum HoroscopeCategory {
+  general
+  finance
+  love
+}
+enum ContentStatus {
+  draft
+  published
+}
+enum DreamStatus {
+  pending
+  ready
+  failed
+}
+enum ChatRole {
+  user
+  assistant
+  system
+}
+enum BroadcastStatus {
+  draft
+  queued
+  sending
+  completed
+  cancelled
+}
+enum BroadcastJobStatus {
+  queued
+  processing
+  delivered
+  failed
+}
+enum AdminRole {
+  admin
+  editor
+}
+enum SubscriptionEventType {
+  granted
+  revoked
+  expired
+  extended
+}
+
+model User {
+  id String @id @default(cuid())
+  telegramId BigInt @unique @map("telegram_id")
+  displayName String? @map("display_name")
+  zodiacSign ZodiacSign? @map("zodiac_sign")
+  birthDate DateTime? @db.Date @map("birth_date")
+  birthTime DateTime? @db.Time @map("birth_time")
+  timezone String @default("Europe/Moscow")
+  subscriptionUntil DateTime? @db.Timestamptz(6) @map("subscription_until")
+  notifications Json @default("{}")
+  onboardingDraft Json? @map("onboarding_draft")
+  onboardingCompletedAt DateTime? @map("onboarding_completed_at")
+  acquisitionSource String? @map("acquisition_source")
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+  deletedAt DateTime? @map("deleted_at")
+  username String?
+  tgFirstName String? @map("tg_first_name")
+  locale String @default("ru")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  subscriptionEvents SubscriptionEvent[]
+  dreams Dream[]
+  chatThreads ChatThread[]
+  gameProfile GameProfile?
+  usageCounters UsageCounter[]
+  notificationLogs NotificationLog[]
+  broadcasts BroadcastJob[]
+  analyticsEvents AnalyticsEvent[]
+  @@index([subscriptionUntil])
+  @@index([lastSeenAt])
+  @@map("users")
+}
+model SubscriptionEvent {
+  id String @id @default(cuid())
+  userId String @map("user_id")
+  type SubscriptionEventType
+  actor String
+  previousUntil DateTime? @db.Timestamptz(6) @map("previous_until")
+  subscriptionUntil DateTime? @db.Timestamptz(6) @map("subscription_until")
+  metadata Json @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@index([userId,createdAt])
+  @@map("subscription_events")
+}
+model AppSetting {
+  key String @id
+  value Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@map("app_settings")
+}
+model HoroscopeText {
+  id String @id @default(cuid())
+  zodiacSign ZodiacSign @map("zodiac_sign")
+  category HoroscopeCategory
+  slot Int
+  body String
+  ritualLine String? @map("ritual_line")
+  status ContentStatus @default(draft)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@unique([zodiacSign,category,slot])
+  @@map("horoscope_texts")
+}
+model HoroscopeDailyCache {
+  id String @id @default(cuid())
+  zodiacSign ZodiacSign @map("zodiac_sign")
+  date DateTime @db.Date
+  payload Json
+  createdAt DateTime @default(now()) @map("created_at")
+  @@unique([zodiacSign,date])
+  @@map("horoscope_daily_cache")
+}
+model Dream {
+  id String @id @default(cuid())
+  userId String @map("user_id")
+  dreamDate DateTime @db.Date @map("dream_date")
+  body String
+  title String?
+  status DreamStatus @default(pending)
+  analysis Json?
+  matchedSymbols Json @default("[]") @map("matched_symbols")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@index([userId,dreamDate])
+  @@map("dreams")
+}
+model DreamSymbol {
+  id String @id @default(cuid())
+  keyword String @unique
+  label String
+  interpretation String
+  category String?
+  createdAt DateTime @default(now()) @map("created_at")
+  @@map("dream_symbols")
+}
+model DreamTemplate {
+  id String @id @default(cuid())
+  key String @unique
+  body String
+  isActive Boolean @default(true) @map("is_active")
+  @@map("dream_templates")
+}
+model DreamMonthlyReport {
+  id String @id @default(cuid())
+  userId String @map("user_id")
+  month DateTime @db.Date
+  body String
+  symbols Json @default("[]")
+  @@unique([userId,month])
+  @@map("dream_monthly_reports")
+}
+model ChatThread {
+  id String @id @default(cuid())
+  userId String @map("user_id")
+  title String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  messages ChatMessage[]
+  @@index([userId,updatedAt])
+  @@map("chat_threads")
+}
+model ChatMessage {
+  id String @id @default(cuid())
+  threadId String @map("thread_id")
+  role ChatRole
+  body String
+  intentKey String? @map("intent_key")
+  createdAt DateTime @default(now()) @map("created_at")
+  thread ChatThread @relation(fields:[threadId],references:[id],onDelete:Cascade)
+  @@index([threadId,createdAt])
+  @@map("chat_messages")
+}
+model ChatIntent {
+  id String @id @default(cuid())
+  key String @unique
+  phrases Json
+  priority Int @default(0)
+  isActive Boolean @default(true) @map("is_active")
+  templates ChatTemplate[]
+  @@map("chat_intents")
+}
+model ChatTemplate {
+  id String @id @default(cuid())
+  intentId String @map("intent_id")
+  body String
+  isActive Boolean @default(true) @map("is_active")
+  intent ChatIntent @relation(fields:[intentId],references:[id],onDelete:Cascade)
+  @@map("chat_templates")
+}
+model GameProfile {
+  id String @id @default(cuid())
+  userId String @unique @map("user_id")
+  xp Int @default(0)
+  level Int @default(1)
+  energy Int @default(100)
+  maxEnergy Int @default(100) @map("max_energy")
+  lastEnergyAt DateTime @default(now()) @map("last_energy_at")
+  streak Int @default(0)
+  lastTapDate DateTime? @db.Date @map("last_tap_date")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@map("game_profiles")
+}
+model NotificationLog {
+  id String @id @default(cuid())
+  userId String @map("user_id")
+  type String
+  payload Json @default("{}")
+  deliveredAt DateTime? @map("delivered_at")
+  error String?
+  createdAt DateTime @default(now()) @map("created_at")
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@map("notification_logs")
+}
+model BroadcastCampaign {
+  id String @id @default(cuid())
+  title String
+  body String
+  segment Json @default("{}")
+  status BroadcastStatus @default(draft)
+  createdBy String? @map("created_by")
+  scheduledAt DateTime? @map("scheduled_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  jobs BroadcastJob[]
+  @@map("broadcast_campaigns")
+}
+model BroadcastJob {
+  id String @id @default(cuid())
+  campaignId String @map("campaign_id")
+  userId String @map("user_id")
+  status BroadcastJobStatus @default(queued)
+  attempts Int @default(0)
+  error String?
+  sentAt DateTime? @map("sent_at")
+  campaign BroadcastCampaign @relation(fields:[campaignId],references:[id],onDelete:Cascade)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@unique([campaignId,userId])
+  @@index([status])
+  @@map("broadcast_jobs")
+}
+model AdminUser {
+  id String @id @default(cuid())
+  username String @unique
+  passwordHash String @map("password_hash")
+  role AdminRole @default(admin)
+  createdAt DateTime @default(now()) @map("created_at")
+  @@map("admin_users")
+}
+model UsageCounter {
+  id String @id @default(cuid())
+  userId String @map("user_id")
+  key String
+  periodStart DateTime @map("period_start")
+  count Int @default(0)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@unique([userId,key,periodStart])
+  @@index([key,periodStart])
+  @@map("usage_counters")
+}
+model AnalyticsEvent {
+  id String @id @default(cuid())
+  userId String? @map("user_id")
+  name String
+  payload Json @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+  user User? @relation(fields:[userId],references:[id],onDelete:SetNull)
+  @@index([name,createdAt])
+  @@map("analytics_events")
+}

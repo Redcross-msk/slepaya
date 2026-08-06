@@ -1,5 +1,5 @@
 import { Bot, Context, InlineKeyboard, Keyboard, webhookCallback } from "grammy";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
 
 const token = required("BOT_TOKEN");
 const webAppUrl = process.env.WEBAPP_URL ?? "http://localhost:5173";
@@ -31,7 +31,7 @@ const bot = new Bot(token, {
   client: {
     ...(telegramApiRoot ? { apiRoot: telegramApiRoot } : {}),
     ...(webhookReplyOnly
-      ? { canUseWebhookReply: (method: string) => method === "sendMessage" }
+      ? { canUseWebhookReply: () => true }
       : {}),
   },
 });
@@ -64,7 +64,7 @@ function screenUrl(screen: string) {
 
 /** Кнопка «МЕНЮ» внизу слева — открывает разделы */
 function menuButton() {
-  return new Keyboard().text("МЕНЮ").resized().persistent();
+  return new Keyboard().text("МЕНЮ").resized();
 }
 
 /** Меню разделов: сразу Mini App без лишнего «Открыть» */
@@ -254,24 +254,9 @@ bot.on("message:text", async (ctx) => {
   }
 });
 
-/** UTF-8 webhook server — иначе кириллица в кнопках превращается в ??? */
+/** UTF-8 webhook server */
 function createUtf8WebhookServer() {
-  const handle = webhookCallback(bot, "http");
-  return createServer((req: IncomingMessage, res: ServerResponse) => {
-    const originalEnd = res.end.bind(res);
-    res.end = ((chunk?: unknown, encoding?: BufferEncoding | (() => void), cb?: () => void) => {
-      if (!res.getHeader("content-type")) {
-        res.setHeader("content-type", "application/json; charset=utf-8");
-      }
-      if (typeof chunk === "string") {
-        const buf = Buffer.from(chunk, "utf8");
-        return originalEnd(buf, cb ?? (typeof encoding === "function" ? encoding : undefined));
-      }
-      if (typeof encoding === "function") return originalEnd(chunk as never, encoding);
-      return originalEnd(chunk as never, encoding as BufferEncoding, cb);
-    }) as typeof res.end;
-    return handle(req, res);
-  });
+  return createServer(webhookCallback(bot, "http"));
 }
 
 async function run() {

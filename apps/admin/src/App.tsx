@@ -205,17 +205,22 @@ function Broadcasts({ api }: { api: Api }) {
   const [items, setItems] = useState<any[]>([]),
     [title, setTitle] = useState(""),
     [body, setBody] = useState(""),
-    [segment, setSegment] = useState("all");
+    [segment, setSegment] = useState("all"),
+    [notice, setNotice] = useState("");
   const load = () => api<{ items: any[] }>("/admin/broadcasts").then((r) => setItems(r.items)).catch(() => setItems([]));
   useEffect(() => {
     load();
   }, []);
   async function create(e: FormEvent) {
     e.preventDefault();
+    setNotice("");
     await api("/admin/broadcasts", { method: "POST", body: JSON.stringify({ title, body, segment }) });
     setTitle("");
     setBody("");
+    setNotice("Рассылка в очереди. Сообщения придут пользователям в Telegram в течение 1–2 минут.");
     load();
+    // подтянуть статусы через минуту
+    window.setTimeout(() => load(), 60_000);
   }
   return (
     <>
@@ -238,6 +243,7 @@ function Broadcasts({ api }: { api: Api }) {
           <textarea className="field mt-1 min-h-28" required value={body} onChange={(e) => setBody(e.target.value)} />
         </label>
         <button className="btn mt-3">Отправить</button>
+        {notice && <p className="mt-3 text-sm text-green-700">{notice}</p>}
       </form>
       <List title="Последние кампании" items={items} fields={["title", "createdAt", "segment", "status", "recipients", "delivered", "failed"]} />
     </>

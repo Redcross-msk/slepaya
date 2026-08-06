@@ -20,6 +20,21 @@ services:
     command: redis-server --appendonly yes
     volumes: [redis_data:/data]
 
+  tor:
+    image: dperson/torproxy
+    restart: unless-stopped
+    environment:
+      TOR_ExitNodes: ""
+    # socks 9050, http proxy 8118
+
+  tg-proxy:
+    build: { context: apps/tg-proxy, dockerfile: Dockerfile }
+    restart: unless-stopped
+    environment:
+      SOCKS_PROXY: socks5h://tor:9050
+      PORT: "8089"
+    depends_on: [tor]
+
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     restart: unless-stopped
@@ -38,7 +53,10 @@ services:
     env_file: .env
     environment:
       INTERNAL_API_URL: http://api:3000
-    depends_on: [api]
+      TELEGRAM_API_ROOT: http://tg-proxy:8089
+      SKIP_SET_WEBHOOK: "1"
+      PORT: "3001"
+    depends_on: [api, tg-proxy]
 
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile }
@@ -57,7 +75,7 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-    depends_on: [web, api, admin]
+    depends_on: [web, api, admin, bot]
 
 volumes:
   slepaya_postgres:

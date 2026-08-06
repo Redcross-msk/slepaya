@@ -120,12 +120,24 @@ bot.on("message:text", async (ctx) => {
 });
 
 async function run() {
+  const skipSetWebhook = process.env.SKIP_SET_WEBHOOK === "1";
   if (webhookUrl) {
-    await bot.api.setWebhook(webhookUrl);
-    createServer(webhookCallback(bot, "http")).listen(Number(process.env.PORT ?? 3001), () => console.log("Bot webhook server started"));
+    if (!skipSetWebhook) {
+      try {
+        await bot.api.setWebhook(webhookUrl);
+      } catch (error) {
+        console.error("setWebhook failed, continuing to listen anyway:", error);
+      }
+    } else {
+      console.log("SKIP_SET_WEBHOOK=1 — listening only");
+    }
+    createServer(webhookCallback(bot, "http")).listen(Number(process.env.PORT ?? 3001), () =>
+      console.log("Bot webhook server started on", process.env.PORT ?? 3001)
+    );
   } else {
     await bot.api.deleteWebhook({ drop_pending_updates: false });
     await bot.start();
+    console.log("Bot polling started");
   }
 }
 run().catch((error) => { console.error(error); process.exit(1); });

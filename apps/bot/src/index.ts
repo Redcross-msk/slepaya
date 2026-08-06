@@ -6,7 +6,9 @@ const webAppUrl = process.env.WEBAPP_URL ?? "http://localhost:5173";
 const apiUrl = process.env.INTERNAL_API_URL ?? "http://localhost:3000";
 const apiKey = required("INTERNAL_API_KEY");
 const webhookUrl = process.env.WEBHOOK_URL;
-const bot = new Bot(token);
+/** Прокси/зеркало Bot API, если VPS не достучаться до api.telegram.org напрямую */
+const telegramApiRoot = process.env.TELEGRAM_API_ROOT?.replace(/\/+$/, "");
+const bot = new Bot(token, telegramApiRoot ? { client: { apiRoot: telegramApiRoot } } : {});
 
 type Zodiac =
   | "aries" | "taurus" | "gemini" | "cancer" | "leo" | "virgo"

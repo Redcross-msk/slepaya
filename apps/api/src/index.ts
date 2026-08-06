@@ -14,10 +14,26 @@ import { startWorker } from "./jobs/worker";
 
 async function main() {
   const app = Fastify({ logger: true });
+  const allowedOrigins = new Set(
+    [env.WEBAPP_URL, env.ADMIN_URL, "https://загадал.рф", "https://www.загадал.рф", "https://xn--80aaakgo7a.xn--p1ai", "https://www.xn--80aaakgo7a.xn--p1ai"]
+      .filter(Boolean)
+      .flatMap((value) => {
+        try {
+          const url = new URL(value);
+          return [url.origin, `https://${url.hostname}`, `http://${url.hostname}`];
+        } catch {
+          return [value];
+        }
+      })
+  );
   await app.register(cors, {
-    origin: env.MOCK_TELEGRAM === "1"
-      ? (origin, callback) => callback(null, !origin || origin === env.WEBAPP_URL || origin === env.ADMIN_URL || /^http:\/\/localhost(?::\d+)?$/.test(origin))
-      : [env.WEBAPP_URL, env.ADMIN_URL],
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.has(origin)) return callback(null, true);
+      if (env.MOCK_TELEGRAM === "1" && /^http:\/\/localhost(?::\d+)?$/.test(origin)) return callback(null, true);
+      // Telegram WebView иногда шлёт Origin пустым или как IDN — не блокируем same-host запросы без Origin
+      return callback(null, false);
+    },
     credentials: true
   });
   await app.register(jwt, { secret: env.ADMIN_JWT_SECRET });

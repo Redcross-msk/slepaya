@@ -4,29 +4,31 @@
 	}
 }
 
-# Основной домен (загадал.рф) — Mini App
+# Один домен загадал.рф — без обязательных поддоменов
 www.xn--80aaakgo7a.xn--p1ai, xn--80aaakgo7a.xn--p1ai {
 	encode gzip
-	reverse_proxy web:80 {
-		header_up X-Forwarded-Proto {scheme}
-		header_up X-Forwarded-Host {host}
-	}
-}
 
-api.xn--80aaakgo7a.xn--p1ai {
-	encode gzip
-	handle /telegram/webhook {
+	handle /telegram/webhook* {
 		reverse_proxy bot:3001
 	}
-	handle {
+
+	handle /v1* {
 		reverse_proxy api:3000
 	}
-}
 
-admin.xn--80aaakgo7a.xn--p1ai {
-	encode gzip
-	reverse_proxy admin:80 {
-		header_up X-Forwarded-Proto {scheme}
-		header_up X-Forwarded-Host {host}
+	handle /health {
+		reverse_proxy api:3000
+	}
+
+	handle /internal* {
+		reverse_proxy api:3000
+	}
+
+	handle_path /admin* {
+		reverse_proxy admin:80
+	}
+
+	handle {
+		reverse_proxy web:80
 	}
 }
